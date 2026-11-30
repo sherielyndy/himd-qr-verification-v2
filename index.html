@@ -13,9 +13,9 @@
 
   <title>HIMD QR Verification</title>
 
-  <link rel="stylesheet" href="./style.css?v=9">
+  <link rel="stylesheet" href="./style.css?v=11">
 
-  <script src="./script.js?v=9" defer></script>
+  <script src="./script.js?v=11" defer></script>
 
 </head>
 
@@ -29,10 +29,18 @@
 
       <img
         id="himdLogo"
-        src="./logo.gif?v=9"
+        src="./logo.gif?v=11"
         class="logo"
         alt="HIMD Official Animated Logo"
         loading="eager"
+        style="
+          display:block;
+          width:280px;
+          max-width:100%;
+          height:auto;
+          margin:0 auto 15px;
+          object-fit:contain;
+        "
       >
 
     </div>
@@ -49,12 +57,16 @@
       OFFICIAL DOCUMENT VERIFICATION
     </p>
 
-    <!-- VERIFICATION STATUS -->
+    <!-- LOADING INDICATOR -->
 
     <div id="loader" class="loader"></div>
 
-    <div id="statusIcon"
-         class="status-icon hidden"></div>
+    <!-- VERIFICATION STATUS -->
+
+    <div
+      id="statusIcon"
+      class="status-icon hidden">
+    </div>
 
     <h1 id="status">
       VERIFYING QR
@@ -64,7 +76,7 @@
       Please wait while we verify your document.
     </p>
 
-    <!-- DOCUMENT DETAILS -->
+    <!-- DOCUMENT INFORMATION -->
 
     <section id="details" class="details hidden">
 
@@ -88,21 +100,24 @@
         <span id="expiryDate"></span>
       </p>
 
+      <!-- SCAN COUNT -->
+
       <div class="scan-box">
 
         <div class="scan-label">
           SCAN COUNT
         </div>
 
-        <div id="scanCount"
-             class="scan-count">
+        <div
+          id="scanCount"
+          class="scan-count">
         </div>
 
       </div>
 
     </section>
 
-    <!-- CONTACT INFORMATION -->
+    <!-- HIMD CONTACT INFORMATION -->
 
     <div class="contact">
 
@@ -122,7 +137,7 @@
 
     </div>
 
-    <!-- PRIVACY NOTICE -->
+    <!-- DATA PRIVACY NOTICE -->
 
     <p class="privacy">
       No patient personal information is
@@ -138,7 +153,7 @@
 
   </main>
 
-  <!-- FOOTER -->
+  <!-- WEBSITE FOOTER -->
 
   <footer>
 
