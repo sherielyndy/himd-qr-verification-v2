@@ -5,7 +5,7 @@
  ****************************************************/
 
 const APPS_SCRIPT_URL =
-  "PASTE_YOUR_NEW_WEB_APP_URL_HERE";
+  "https://script.google.com/macros/s/AKfycbyeXC2QLVO82iliSuPIm_IAiSWHURI_sUOLGU9yHL-1oachcqUlvib-owhVuiKL_794/exec";
 
 const params = new URLSearchParams(
   window.location.search
