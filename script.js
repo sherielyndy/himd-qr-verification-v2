@@ -1,180 +1,217 @@
-
-/****************************************************
- * EAMC HIMD QR VERIFICATION
- * GITHUB PAGES FRONTEND
- ****************************************************/
-
 const APPS_SCRIPT_URL =
   "https://script.google.com/macros/s/AKfycbyeXC2QLVO82iliSuPIm_IAiSWHURI_sUOLGU9yHL-1oachcqUlvib-owhVuiKL_794/exec";
 
-const params = new URLSearchParams(
-  window.location.search
-);
+const CONTACT = "(02) 8928-0611 loc. 234/246";
 
-const token = (
-  params.get("token") || ""
-).trim();
+const params = new URLSearchParams(window.location.search);
+const token = params.get("token") || "";
 
 let completed = false;
 let timeoutId;
 
-/****************************************************
- * DISPLAY RESULT
- ****************************************************/
+function escapeHtml(value) {
+  return String(value ?? "")
+    .replace(/&/g, "&amp;")
+    .replace(/</g, "&lt;")
+    .replace(/>/g, "&gt;")
+    .replace(/"/g, "&quot;")
+    .replace(/'/g, "&#39;");
+}
 
 function showResult(result) {
 
   if (completed) return;
-
   completed = true;
 
   clearTimeout(timeoutId);
 
-  document.getElementById("loader")
-    .classList.add("hidden");
+  const card = document.getElementById("card");
 
-  const title = document.getElementById("status");
+  if (!card) return;
 
-  const icon = document.getElementById("statusIcon");
+  const status = result.status || "VERIFICATION ERROR";
+  const valid = result.isValid === true;
 
-  const status = String(
-    result.status || "VERIFICATION ERROR"
-  );
-
-  title.textContent = status;
-
-  let color = "invalid";
+  let color = "#dc2626";
+  let background = "#fee2e2";
   let symbol = "×";
 
-  if (status === "VALID QR") {
-
-    color = "valid";
+  if (valid) {
+    color = "#15803d";
+    background = "#dcfce7";
     symbol = "✓";
+  }
 
-  } else if (status === "SCAN LIMIT REACHED") {
-
-    color = "warning";
-    symbol = "!";
-
-  } else if (status === "EXPIRED QR") {
-
+  if (status === "SCAN LIMIT REACHED") {
+    color = "#b45309";
+    background = "#fef3c7";
     symbol = "!";
   }
 
-  title.className = color;
-
-  icon.textContent = symbol;
-
-  icon.className =
-    "status-icon icon-" + color;
-
-  setText(
-    "message",
-    result.message ||
-    "Please contact HIMD for verification."
-  );
-
-  setText(
-    "contact",
-    result.contact ||
-    "(02) 8928-0611 loc. 234/246"
-  );
+  let details = "";
 
   if (result.qrId) {
 
-    document.getElementById("details")
-      .classList.remove("hidden");
+    details = `
+      <div style="
+        background:#f8fafc;
+        border:1px solid #e2e8f0;
+        border-radius:12px;
+        padding:16px;
+        margin:20px 0;
+        text-align:left;
+        line-height:1.8;
+      ">
 
-    setText("qrId", result.qrId);
+        <p><b>QR ID:</b>
+          ${escapeHtml(result.qrId)}</p>
 
-    setText(
-      "documentType",
-      result.documentType
-    );
+        <p><b>Document Type:</b>
+          ${escapeHtml(result.documentType)}</p>
 
-    setText(
-      "dateIssued",
-      result.dateIssued
-    );
+        <p><b>Date Issued:</b>
+          ${escapeHtml(result.dateIssued)}</p>
 
-    setText(
-      "expiryDate",
-      result.expiryDate
-    );
+        <p><b>Expiry Date:</b>
+          ${escapeHtml(result.expiryDate)}</p>
 
-    setText(
-      "scanCount",
-      result.scanCount
-    );
+        <p><b>Scan Count:</b>
+          ${escapeHtml(result.scanCount)}</p>
 
-    if (status === "EXPIRED QR") {
-
-      document.getElementById("expiryDate")
-        .classList.add("invalid");
-    }
-
-    if (status === "SCAN LIMIT REACHED") {
-
-      document.getElementById("scanCount")
-        .classList.add("warning");
-    }
+      </div>
+    `;
   }
+
+  card.innerHTML = `
+
+    <img src="./logo.gif"
+         alt="HIMD Official Logo"
+         style="
+           width:160px;
+           max-width:80%;
+           height:auto;
+           margin-bottom:15px;
+         ">
+
+    <h3 style="color:#176b52;">
+      EAST AVENUE MEDICAL CENTER
+    </h3>
+
+    <p style="font-size:14px;">
+      Health Information Management Department
+    </p>
+
+    <p style="
+      font-size:11px;
+      letter-spacing:2px;
+      color:#64748b;
+    ">
+      OFFICIAL DOCUMENT VERIFICATION
+    </p>
+
+    <div style="
+      width:70px;
+      height:70px;
+      border-radius:50%;
+      background:${background};
+      color:${color};
+      display:flex;
+      align-items:center;
+      justify-content:center;
+      font-size:36px;
+      font-weight:bold;
+      margin:25px auto;
+    ">
+      ${symbol}
+    </div>
+
+    <h2 style="color:${color};">
+      ${escapeHtml(status)}
+    </h2>
+
+    <p style="line-height:1.6;">
+      ${escapeHtml(result.message)}
+    </p>
+
+    ${details}
+
+    <div style="
+      background:#fff4cc;
+      padding:18px;
+      border-radius:12px;
+      margin-top:20px;
+      line-height:1.7;
+      font-size:14px;
+    ">
+      <b>For verification, please contact:</b>
+      <br>
+      Health Information Management Department
+      <br>
+      ${escapeHtml(result.contact || CONTACT)}
+    </div>
+
+    <p style="
+      font-size:11px;
+      color:#64748b;
+      margin-top:24px;
+    ">
+      No patient personal information is displayed
+      on this page.
+    </p>
+
+    <p style="
+      font-size:11px;
+      color:#64748b;
+      line-height:1.7;
+    ">
+      QR verification confirms a matching document
+      issuance record. It does not independently
+      establish that the document contents remain
+      unaltered.
+    </p>
+
+  `;
+
+  const logo = card.querySelector("img");
+
+  logo.onerror = function () {
+    logo.style.display = "none";
+  };
 }
 
-function setText(id, value) {
-
-  document.getElementById(id)
-    .textContent = value == null
-      ? ""
-      : String(value);
-}
-
-/****************************************************
- * ERROR HANDLING
- ****************************************************/
-
-function showError(title, message) {
+function showError() {
 
   showResult({
-    status: title,
+    status: "VERIFICATION ERROR",
     isValid: false,
-    message: message,
-    contact: "(02) 8928-0611 loc. 234/246"
+    message: "Unable to connect to the verification service. Please contact HIMD.",
+    contact: CONTACT
   });
-}
 
-/****************************************************
- * AUTOMATIC VERIFICATION
- ****************************************************/
+}
 
 function verifyQR() {
 
   if (!token) {
 
-    showError(
-      "QR NOT FOUND",
-      "No verification token was provided."
-    );
+    showResult({
+      status: "SCAN A QR CODE",
+      isValid: false,
+      message: "Please scan an official HIMD document QR code to verify its issuance record.",
+      contact: CONTACT
+    });
 
     return;
   }
 
   if (!/^[a-zA-Z0-9]{10,128}$/.test(token)) {
 
-    showError(
-      "INVALID QR",
-      "Invalid QR token format."
-    );
-
-    return;
-  }
-
-  if (!/^https:\/\/script\.google\.com\/macros\/s\/[\w-]+\/exec$/.test(APPS_SCRIPT_URL)) {
-
-    showError(
-      "SYSTEM NOT CONFIGURED",
-      "The Google Apps Script URL has not been configured."
-    );
+    showResult({
+      status: "INVALID QR",
+      isValid: false,
+      message: "The QR verification token is invalid.",
+      contact: CONTACT
+    });
 
     return;
   }
@@ -188,26 +225,17 @@ function verifyQR() {
     "&callback=showResult" +
     "&_=" + Date.now();
 
-  script.onerror = function() {
+  script.onerror = showError;
 
-    showError(
-      "VERIFICATION ERROR",
-      "Unable to connect to the HIMD verification service."
-    );
-  };
-
-  timeoutId = setTimeout(function() {
-
-    showError(
-      "CONNECTION TIMEOUT",
-      "The verification service is taking too long. " +
-      "Please contact HIMD before retrying."
-    );
-
-  }, 30000);
+  timeoutId = setTimeout(showError, 30000);
 
   document.body.appendChild(script);
 }
 
-verifyQR();
+window.showResult = showResult;
 
+if (document.readyState === "loading") {
+  document.addEventListener("DOMContentLoaded", verifyQR);
+} else {
+  verifyQR();
+}
