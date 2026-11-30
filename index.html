@@ -1,3 +1,4 @@
+
 <!DOCTYPE html>
 <html lang="en">
 
@@ -12,9 +13,9 @@
 
   <title>HIMD QR Verification</title>
 
-  <link rel="stylesheet" href="./style.css?v=5">
+  <link rel="stylesheet" href="./style.css?v=9">
 
-  <script src="./script.js?v=5" defer></script>
+  <script src="./script.js?v=9" defer></script>
 
 </head>
 
@@ -22,12 +23,21 @@
 
   <main class="card" id="card">
 
-    <img
-      src="./logo.gif"
-      class="logo"
-      alt="HIMD Official Logo"
-      onerror="this.style.display='none'"
-    >
+    <!-- HIMD ANIMATED GIF -->
+
+    <div class="logo-container">
+
+      <img
+        id="himdLogo"
+        src="./logo.gif?v=9"
+        class="logo"
+        alt="HIMD Official Animated Logo"
+        loading="eager"
+      >
+
+    </div>
+
+    <!-- HOSPITAL HEADER -->
 
     <h2>EAST AVENUE MEDICAL CENTER</h2>
 
@@ -38,6 +48,8 @@
     <p class="system-label">
       OFFICIAL DOCUMENT VERIFICATION
     </p>
+
+    <!-- VERIFICATION STATUS -->
 
     <div id="loader" class="loader"></div>
 
@@ -51,6 +63,8 @@
     <p id="message" class="message">
       Please wait while we verify your document.
     </p>
+
+    <!-- DOCUMENT DETAILS -->
 
     <section id="details" class="details hidden">
 
@@ -81,11 +95,14 @@
         </div>
 
         <div id="scanCount"
-             class="scan-count"></div>
+             class="scan-count">
+        </div>
 
       </div>
 
     </section>
+
+    <!-- CONTACT INFORMATION -->
 
     <div class="contact">
 
@@ -105,6 +122,8 @@
 
     </div>
 
+    <!-- PRIVACY NOTICE -->
+
     <p class="privacy">
       No patient personal information is
       displayed on this page.
@@ -118,6 +137,8 @@
     </p>
 
   </main>
+
+  <!-- FOOTER -->
 
   <footer>
 
