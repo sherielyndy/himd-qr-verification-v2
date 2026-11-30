@@ -4,33 +4,40 @@ const APPS_SCRIPT_URL =
 const CONTACT = "(02) 8928-0611 loc. 234/246";
 
 const params = new URLSearchParams(window.location.search);
-const token = params.get("token") || "";
+const token = (params.get("token") || "").trim();
 
 let completed = false;
 let timeoutId;
 
-function escapeHtml(value) {
-  return String(value ?? "")
-    .replace(/&/g, "&amp;")
-    .replace(/</g, "&lt;")
-    .replace(/>/g, "&gt;")
-    .replace(/"/g, "&quot;")
-    .replace(/'/g, "&#39;");
+function setText(id, value) {
+  const element = document.getElementById(id);
+
+  if (element) {
+    element.textContent = value ?? "";
+  }
 }
 
 function showResult(result) {
 
   if (completed) return;
-  completed = true;
 
+  completed = true;
   clearTimeout(timeoutId);
 
-  const card = document.getElementById("card");
-
-  if (!card) return;
+  result = result || {};
 
   const status = result.status || "VERIFICATION ERROR";
   const valid = result.isValid === true;
+
+  const loader = document.getElementById("loader");
+  const icon = document.getElementById("statusIcon");
+  const statusElement = document.getElementById("status");
+  const details = document.getElementById("details");
+
+  loader.style.display = "none";
+
+  icon.classList.remove("hidden");
+  icon.style.display = "flex";
 
   let color = "#dc2626";
   let background = "#fee2e2";
@@ -42,141 +49,52 @@ function showResult(result) {
     symbol = "✓";
   }
 
-  if (status === "SCAN LIMIT REACHED") {
+  if (
+    status === "SCAN LIMIT REACHED" ||
+    status === "EXHAUSTED"
+  ) {
     color = "#b45309";
     background = "#fef3c7";
     symbol = "!";
   }
 
-  let details = "";
+  icon.style.color = color;
+  icon.style.backgroundColor = background;
+  icon.textContent = symbol;
+
+  statusElement.style.color = color;
+
+  setText("status", status);
+  setText("message", result.message || "Please contact HIMD.");
+  setText("contact", result.contact || CONTACT);
 
   if (result.qrId) {
 
-    details = `
-      <div style="
-        background:#f8fafc;
-        border:1px solid #e2e8f0;
-        border-radius:12px;
-        padding:16px;
-        margin:20px 0;
-        text-align:left;
-        line-height:1.8;
-      ">
+    details.classList.remove("hidden");
+    details.style.display = "block";
 
-        <p><b>QR ID:</b>
-          ${escapeHtml(result.qrId)}</p>
+    setText("qrId", result.qrId);
+    setText("documentType", result.documentType);
+    setText("dateIssued", result.dateIssued);
+    setText("expiryDate", result.expiryDate);
 
-        <p><b>Document Type:</b>
-          ${escapeHtml(result.documentType)}</p>
+    let scanCount = result.scanCount ?? "";
 
-        <p><b>Date Issued:</b>
-          ${escapeHtml(result.dateIssued)}</p>
+    if (
+      result.scanLimit != null &&
+      !String(scanCount).includes("of") &&
+      !String(scanCount).includes("/")
+    ) {
+      scanCount += " of " + result.scanLimit;
+    }
 
-        <p><b>Expiry Date:</b>
-          ${escapeHtml(result.expiryDate)}</p>
+    setText("scanCount", scanCount);
 
-        <p><b>Scan Count:</b>
-          ${escapeHtml(result.scanCount)}</p>
+  } else {
 
-      </div>
-    `;
+    details.style.display = "none";
+
   }
-
-  card.innerHTML = `
-
-    <img src="./logo.gif"
-         alt="HIMD Official Logo"
-         style="
-           width:160px;
-           max-width:80%;
-           height:auto;
-           margin-bottom:15px;
-         ">
-
-    <h3 style="color:#176b52;">
-      EAST AVENUE MEDICAL CENTER
-    </h3>
-
-    <p style="font-size:14px;">
-      Health Information Management Department
-    </p>
-
-    <p style="
-      font-size:11px;
-      letter-spacing:2px;
-      color:#64748b;
-    ">
-      OFFICIAL DOCUMENT VERIFICATION
-    </p>
-
-    <div style="
-      width:70px;
-      height:70px;
-      border-radius:50%;
-      background:${background};
-      color:${color};
-      display:flex;
-      align-items:center;
-      justify-content:center;
-      font-size:36px;
-      font-weight:bold;
-      margin:25px auto;
-    ">
-      ${symbol}
-    </div>
-
-    <h2 style="color:${color};">
-      ${escapeHtml(status)}
-    </h2>
-
-    <p style="line-height:1.6;">
-      ${escapeHtml(result.message)}
-    </p>
-
-    ${details}
-
-    <div style="
-      background:#fff4cc;
-      padding:18px;
-      border-radius:12px;
-      margin-top:20px;
-      line-height:1.7;
-      font-size:14px;
-    ">
-      <b>For verification, please contact:</b>
-      <br>
-      Health Information Management Department
-      <br>
-      ${escapeHtml(result.contact || CONTACT)}
-    </div>
-
-    <p style="
-      font-size:11px;
-      color:#64748b;
-      margin-top:24px;
-    ">
-      No patient personal information is displayed
-      on this page.
-    </p>
-
-    <p style="
-      font-size:11px;
-      color:#64748b;
-      line-height:1.7;
-    ">
-      QR verification confirms a matching document
-      issuance record. It does not independently
-      establish that the document contents remain
-      unaltered.
-    </p>
-
-  `;
-
-  const logo = card.querySelector("img");
-
-  logo.onerror = function () {
-    logo.style.display = "none";
-  };
 }
 
 function showError() {
@@ -197,7 +115,7 @@ function verifyQR() {
     showResult({
       status: "SCAN A QR CODE",
       isValid: false,
-      message: "Please scan an official HIMD document QR code to verify its issuance record.",
+      message: "Please scan an official HIMD document QR code.",
       contact: CONTACT
     });
 
@@ -216,16 +134,18 @@ function verifyQR() {
     return;
   }
 
+  const url = new URL(APPS_SCRIPT_URL);
+
+  url.searchParams.set("action", "verify");
+  url.searchParams.set("token", token);
+  url.searchParams.set("callback", "showResult");
+  url.searchParams.set("_", Date.now());
+
   const script = document.createElement("script");
 
-  script.src =
-    APPS_SCRIPT_URL +
-    "?action=verify" +
-    "&token=" + encodeURIComponent(token) +
-    "&callback=showResult" +
-    "&_=" + Date.now();
-
+  script.src = url.toString();
   script.onerror = showError;
+  script.referrerPolicy = "no-referrer";
 
   timeoutId = setTimeout(showError, 30000);
 
@@ -235,7 +155,11 @@ function verifyQR() {
 window.showResult = showResult;
 
 if (document.readyState === "loading") {
+
   document.addEventListener("DOMContentLoaded", verifyQR);
+
 } else {
+
   verifyQR();
+
 }
