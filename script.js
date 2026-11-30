@@ -1,76 +1,45 @@
 
 /*
  * EAMC HIMD QR DOCUMENT VERIFICATION
- * COMPACT VERSION 15
+ * VERSION 17
+ * Document details for successful verification only
  */
 
 const APPS_SCRIPT_URL =
   "https://script.google.com/macros/s/AKfycbyeXC2QLVO82iliSuPIm_IAiSWHURI_sUOLGU9yHL-1oachcqUlvib-owhVuiKL_794/exec";
 
-const CONTACT =
-  "(02) 8928-0611 loc. 234/246";
+const CONTACT = "(02) 8928-0611 loc. 234/246";
 
-const params =
-  new URLSearchParams(window.location.search);
-
-const token =
-  (params.get("token") || "").trim();
+const params = new URLSearchParams(window.location.search);
+const token = (params.get("token") || "").trim();
 
 let completed = false;
 let timeoutId = null;
 let requestScript = null;
 
-
-/* ELEMENT HELPER */
-
 function element(id) {
   return document.getElementById(id);
 }
 
-
-/* UPDATE TEXT SAFELY */
-
 function setText(id, value) {
-
   const target = element(id);
 
   if (target) {
     target.textContent = String(value ?? "");
   }
-
 }
-
-
-/* SHOW ELEMENT */
 
 function showElement(id) {
-
-  const target = element(id);
-
-  if (target) {
-    target.classList.remove("hidden");
-  }
-
+  element(id)?.classList.remove("hidden");
 }
-
-
-/* HIDE ELEMENT */
 
 function hideElement(id) {
-
-  const target = element(id);
-
-  if (target) {
-    target.classList.add("hidden");
-  }
-
+  element(id)?.classList.add("hidden");
 }
-
 
 /* FORMAT SCAN COUNT */
 
 function formatScanCount(result) {
-
   const count = result.scanCount;
   const limit = result.scanLimit;
 
@@ -81,20 +50,12 @@ function formatScanCount(result) {
     return count;
   }
 
-  if (
-    count !== undefined &&
-    count !== null &&
-    limit !== undefined &&
-    limit !== null &&
-    limit !== ""
-  ) {
+  if (count != null && limit != null && limit !== "") {
     return `${count} of ${limit}`;
   }
 
   return String(count ?? "—");
-
 }
-
 
 /* DISPLAY VERIFICATION RESULT */
 
@@ -114,53 +75,57 @@ function showResult(result) {
   result = result || {};
 
   hideElement("loader");
+  hideElement("details");
 
-  const status = String(
+  let status = String(
     result.status || "VERIFICATION ERROR"
-  ).toUpperCase();
+  ).trim().toUpperCase();
 
   const valid =
-    result.isValid === true;
-
-  const statusElement =
-    element("status");
-
-  const statusIcon =
-    element("statusIcon");
+    result.isValid === true &&
+    (
+      status === "VALID QR" ||
+      status === "ACTIVE"
+    );
 
   let statusClass = "invalid";
   let iconClass = "icon-invalid";
   let symbol = "×";
 
-
-  /* VALID QR */
+  /* SUCCESSFUL VERIFICATION */
 
   if (valid) {
 
+    status = "VALID QR";
     statusClass = "valid";
     iconClass = "icon-valid";
     symbol = "✓";
 
-  }
-
-
-  /* SCAN LIMIT REACHED */
-
-  else if (
-    status === "SCAN LIMIT REACHED" ||
-    status === "EXHAUSTED"
+  } else if (
+    status === "EXHAUSTED" ||
+    status === "SCAN LIMIT REACHED"
   ) {
 
+    status = "SCAN LIMIT REACHED";
     statusClass = "warning";
     iconClass = "icon-warning";
     symbol = "!";
 
-  }
+  } else if (
+    status === "EXPIRED" ||
+    status === "EXPIRED QR"
+  ) {
 
+    status = "EXPIRED QR";
 
-  /* NO QR TOKEN */
+  } else if (
+    status === "REVOKED" ||
+    status === "REVOKED QR"
+  ) {
 
-  else if (
+    status = "REVOKED QR";
+
+  } else if (
     status === "SCAN A QR CODE"
   ) {
 
@@ -168,60 +133,55 @@ function showResult(result) {
     iconClass = "icon-neutral";
     symbol = "i";
 
-  }
+  } else if (
+    status === "VALID QR" ||
+    status === "ACTIVE" ||
+    status === "SYSTEM_ERROR"
+  ) {
 
+    status = "VERIFICATION ERROR";
+
+  }
 
   /* UPDATE STATUS */
 
+  const statusElement = element("status");
+  const statusIcon = element("statusIcon");
+
   if (statusElement) {
-
-    statusElement.className =
-      statusClass;
-
-    statusElement.textContent =
-      status;
-
+    statusElement.className = statusClass;
+    statusElement.textContent = status;
   }
-
-
-  /* UPDATE STATUS ICON */
 
   if (statusIcon) {
-
-    statusIcon.className =
-      "status-icon " + iconClass;
-
-    statusIcon.textContent =
-      symbol;
-
+    statusIcon.className = "status-icon " + iconClass;
+    statusIcon.textContent = symbol;
   }
-
 
   /* UPDATE MESSAGE */
 
-  setText(
-    "message",
-    result.message ||
-    "Please contact HIMD for verification."
-  );
+  let message = result.message ||
+    "Please contact HIMD for verification.";
 
+  if (valid) {
+    message =
+      "This QR code matches an official HIMD document issuance record.";
+  } else if (status === "SCAN LIMIT REACHED") {
+    message =
+      "The maximum number of allowed verifications has been reached.";
+  } else if (status === "VERIFICATION ERROR") {
+    message =
+      "Verification is temporarily unavailable. Please contact HIMD.";
+  }
 
-  /* UPDATE CONTACT */
+  setText("message", message);
+  setText("contact", result.contact || CONTACT);
 
-  setText(
-    "contact",
-    result.contact || CONTACT
-  );
+  /* DISPLAY DOCUMENT DETAILS FOR VALID QR ONLY */
 
+  if (valid) {
 
-  /* DOCUMENT DETAILS */
-
-  if (result.qrId) {
-
-    setText(
-      "qrId",
-      result.qrId
-    );
+    setText("qrId", result.qrId || "—");
 
     setText(
       "documentType",
@@ -247,73 +207,37 @@ function showResult(result) {
 
   } else {
 
+    setText("qrId", "");
+    setText("documentType", "");
+    setText("dateIssued", "");
+    setText("expiryDate", "");
+    setText("scanCount", "");
+
     hideElement("details");
 
   }
 
-
-  /* HIGHLIGHT EXPIRED DATE */
-
-  const expiry =
-    element("expiryDate");
-
-  if (expiry) {
-
-    expiry.classList.toggle(
-      "expired-text",
-      status === "EXPIRED QR" ||
-      status === "EXPIRED"
-    );
-
-  }
-
-
-  /* HIGHLIGHT SCAN LIMIT */
-
-  const scanCount =
-    element("scanCount");
-
-  if (scanCount) {
-
-    scanCount.classList.toggle(
-      "expired-text",
-      status === "SCAN LIMIT REACHED" ||
-      status === "EXHAUSTED"
-    );
-
-  }
-
 }
-
 
 /* CONNECTION ERROR */
 
 function showError() {
 
   showResult({
-
     status: "VERIFICATION ERROR",
-
     isValid: false,
-
     message:
       "Unable to connect to the verification service. Please contact HIMD.",
-
     contact: CONTACT
-
   });
 
 }
-
 
 /* VERIFY QR CODE */
 
 function verifyQR() {
 
   if (completed) return;
-
-
-  /* CHECK API CONFIGURATION */
 
   if (
     !APPS_SCRIPT_URL ||
@@ -324,106 +248,61 @@ function verifyQR() {
   ) {
 
     showResult({
-
       status: "SYSTEM NOT CONFIGURED",
-
       isValid: false,
-
       message:
-        "The Google Apps Script URL has not been configured.",
-
+        "The verification service has not been configured.",
       contact: CONTACT
-
     });
 
     return;
-
   }
-
-
-  /* NO TOKEN */
 
   if (!token) {
 
     showResult({
-
       status: "SCAN A QR CODE",
-
       isValid: false,
-
       message:
         "Please scan an official HIMD document QR code to verify its issuance record.",
-
       contact: CONTACT
-
     });
 
     return;
-
   }
 
-
-  /* VALIDATE TOKEN FORMAT */
-
-  if (
-    !/^[a-zA-Z0-9]{10,128}$/.test(token)
-  ) {
+  if (!/^[a-zA-Z0-9]{10,128}$/.test(token)) {
 
     showResult({
-
       status: "INVALID QR",
-
       isValid: false,
-
-      message:
-        "The QR verification token is invalid.",
-
+      message: "The QR verification token is invalid.",
       contact: CONTACT
-
     });
 
     return;
-
   }
 
-
-  /* CONNECT TO GOOGLE APPS SCRIPT */
-
-  requestScript =
-    document.createElement("script");
+  requestScript = document.createElement("script");
 
   requestScript.src =
-
     APPS_SCRIPT_URL +
-
     "?action=verify" +
-
-    "&token=" +
-    encodeURIComponent(token) +
-
+    "&token=" + encodeURIComponent(token) +
     "&callback=showResult" +
+    "&_=" + Date.now();
 
-    "&_=" +
-    Date.now();
+  requestScript.onerror = showError;
 
-  requestScript.onerror =
-    showError;
+  timeoutId = setTimeout(showError, 30000);
 
-  timeoutId =
-    setTimeout(showError, 30000);
-
-  document.body.appendChild(
-    requestScript
-  );
+  document.body.appendChild(requestScript);
 
 }
 
-
 /* JSONP CALLBACK */
 
-window.showResult =
-  showResult;
-
+window.showResult = showResult;
 
 /* START VERIFICATION */
 
