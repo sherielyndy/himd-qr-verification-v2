@@ -4,8 +4,7 @@
 <head>
 
   <meta charset="UTF-8">
-  <meta name="viewport"
-        content="width=device-width, initial-scale=1">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="referrer" content="no-referrer">
 
   <title>HIMD QR Verification</title>
@@ -15,6 +14,7 @@
     :root {
       --green: #176b52;
       --red: #dc2626;
+      --amber: #a66b12;
       --gray: #64748b;
     }
 
@@ -24,22 +24,22 @@
 
     body {
       margin: 0;
-      padding: 8px;
-      background: #f2f4f3;
-      font-family: Arial, Helvetica, sans-serif;
+      padding: 10px;
+      background: #f0f3f2;
       color: #222;
+      font-family: Arial, Helvetica, sans-serif;
       text-align: center;
     }
 
     .card {
       width: 100%;
-      max-width: 460px;
+      max-width: 440px;
       margin: 0 auto;
       padding: 12px 18px;
       background: #ffffff;
-      border-radius: 15px;
       border-top: 4px solid var(--green);
-      box-shadow: 0 4px 18px rgba(0,0,0,.09);
+      border-radius: 15px;
+      box-shadow: 0 4px 18px rgba(0,0,0,.08);
     }
 
     /* ANIMATED GIF */
@@ -54,14 +54,15 @@
       width: 160px;
       max-width: 100%;
       height: auto;
-      margin: 0 auto 4px;
+      margin: 0 auto 3px;
       object-fit: contain;
     }
 
     /* HOSPITAL HEADER */
 
-    h2 {
+    .hospital {
       font-size: 16px;
+      font-weight: bold;
       color: var(--green);
       line-height: 1.3;
       margin: 3px 0;
@@ -69,46 +70,69 @@
 
     .department {
       font-size: 12px;
+      color: #444;
       line-height: 1.3;
-      color: #555;
       margin: 4px 0;
     }
 
     .system-label {
       font-size: 10px;
       letter-spacing: 1px;
-      color: #777;
+      color: var(--gray);
       margin: 7px 0;
     }
 
-    /* STATUS */
+    /* VERIFICATION STATUS */
 
-    .status-icon {
-      width: 42px;
-      height: 42px;
-      border-radius: 50%;
-      margin: 9px auto 4px;
+    .status-line {
       display: flex;
       align-items: center;
       justify-content: center;
-      font-size: 26px;
+      gap: 9px;
+      margin: 12px 0 6px;
+    }
+
+    .status-icon {
+      width: 38px;
+      height: 38px;
+      flex-shrink: 0;
+      border-radius: 50%;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 25px;
       font-weight: bold;
     }
 
-    h1 {
-      font-size: 22px;
-      line-height: 1.2;
-      margin: 6px 0;
+    .icon-valid {
+      background: #dcfce7;
+      color: #15803d;
     }
 
-    .message {
-      font-size: 13px;
-      line-height: 1.4;
-      margin: 5px 0 8px;
+    .icon-invalid {
+      background: #fee2e2;
+      color: var(--red);
+    }
+
+    .icon-warning {
+      background: #fef3c7;
+      color: var(--amber);
+    }
+
+    .icon-neutral {
+      background: #e2e8f0;
+      color: var(--gray);
+    }
+
+    #status {
+      font-size: 22px;
+      line-height: 1.2;
+      margin: 0;
+      font-weight: bold;
     }
 
     .valid {
-      color: var(--green);
+      color: #15803d;
     }
 
     .invalid {
@@ -116,94 +140,116 @@
     }
 
     .warning {
-      color: #a66b12;
+      color: var(--amber);
     }
 
-    /* DOCUMENT DETAILS */
-
-    .details {
-      border-top: 1px solid #ddd;
-      margin-top: 10px;
-      padding-top: 5px;
+    .neutral {
+      color: var(--gray);
     }
 
-    .details p {
-      display: flex;
-      justify-content: space-between;
-      align-items: baseline;
-      gap: 8px;
+    .message {
       font-size: 13px;
       line-height: 1.4;
-      margin: 6px 0;
+      margin: 6px 0 10px;
+    }
+
+    /* DOCUMENT INFORMATION */
+
+    .details {
+      border-top: 1px solid #e2e8f0;
+      margin-top: 8px;
+      padding-top: 6px;
+    }
+
+    .detail-row {
+      display: grid;
+      grid-template-columns: 115px minmax(0, 1fr);
+      gap: 8px;
+      align-items: baseline;
+      padding: 5px 0;
+      font-size: 13px;
+      line-height: 1.35;
       text-align: left;
     }
 
-    .details strong {
-      flex-shrink: 0;
+    .detail-label {
+      font-weight: bold;
     }
 
-    .details span {
+    .detail-value {
       text-align: right;
       overflow-wrap: anywhere;
+    }
+
+    .expired-text {
+      color: var(--red);
+      font-weight: bold;
     }
 
     /* SCAN COUNT */
 
     .scan-box {
-      background: #f0f3f2;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      background: #edf2f0;
       border-radius: 8px;
-      padding: 7px;
+      padding: 9px 12px;
       margin-top: 8px;
     }
 
     .scan-label {
-      color: #666;
-      font-size: 10px;
-      letter-spacing: 1px;
+      font-size: 11px;
+      color: #555;
+      letter-spacing: .7px;
     }
 
     .scan-count {
       font-size: 22px;
       font-weight: bold;
       line-height: 1.2;
-      margin-top: 3px;
     }
 
     /* CONTACT INFORMATION */
 
     .contact {
       background: #fff3cd;
-      padding: 8px;
       border-radius: 8px;
-      margin-top: 9px;
+      padding: 9px;
+      margin-top: 10px;
       font-size: 12px;
-      line-height: 1.4;
+      line-height: 1.5;
+    }
+
+    .contact a {
+      color: #222;
+      text-decoration: none;
     }
 
     /* PRIVACY NOTICE */
 
     .privacy {
       font-size: 11px;
-      color: var(--gray);
       line-height: 1.4;
+      color: var(--gray);
       margin: 8px 0 0;
     }
 
     /* FOOTER */
 
     footer {
-      color: #777;
       font-size: 10px;
+      color: #64748b;
       line-height: 1.4;
       margin-top: 8px;
     }
 
-    /* LOADER */
+    /* LOADING ANIMATION */
 
     .loader {
-      width: 32px;
-      height: 32px;
-      border: 4px solid #eee;
+      width: 28px;
+      height: 28px;
+      border: 3px solid #eeeeee;
       border-top-color: var(--green);
       border-radius: 50%;
       margin: 10px auto;
@@ -220,31 +266,36 @@
       display: none !important;
     }
 
-    /* MOBILE */
+    /* MOBILE RESPONSIVE */
 
     @media (max-width: 480px) {
 
       body {
-        padding: 5px;
+        padding: 6px;
       }
 
       .card {
-        padding: 10px 14px;
+        padding: 10px 13px;
       }
 
       .logo {
         width: 145px;
       }
 
-      h2 {
+      .hospital {
         font-size: 15px;
       }
 
-      h1 {
-        font-size: 21px;
+      #status {
+        font-size: 20px;
       }
 
-      .details p {
+      .detail-row {
+        font-size: 12px;
+        grid-template-columns: 105px minmax(0, 1fr);
+      }
+
+      .message {
         font-size: 12px;
       }
 
@@ -252,7 +303,7 @@
 
   </style>
 
-  <script src="./script.js?v=13" defer></script>
+  <script src="./script.js?v=15" defer></script>
 
 </head>
 
@@ -260,7 +311,10 @@
 
   <main class="card" id="card">
 
+    <!-- ANIMATED HIMD LOGO -->
+
     <div class="logo-container">
+
       <img
         id="himdLogo"
         src="./logo.gif?v=11"
@@ -268,9 +322,14 @@
         alt="HIMD Official Animated Logo"
         loading="eager"
       >
+
     </div>
 
-    <h2>EAST AVENUE MEDICAL CENTER</h2>
+    <!-- HOSPITAL HEADER -->
+
+    <h2 class="hospital">
+      EAST AVENUE MEDICAL CENTER
+    </h2>
 
     <p class="department">
       Health Information Management Department
@@ -280,53 +339,103 @@
       OFFICIAL DOCUMENT VERIFICATION
     </p>
 
+    <!-- LOADING INDICATOR -->
+
     <div id="loader" class="loader"></div>
 
-    <div id="statusIcon"
-         class="status-icon hidden"></div>
+    <!-- STATUS AND ICON IN ONE ROW -->
 
-    <h1 id="status">
-      VERIFYING QR
-    </h1>
+    <div class="status-line">
 
-    <p id="message" class="message">
+      <div
+        id="statusIcon"
+        class="status-icon hidden">
+      </div>
+
+      <h1 id="status">
+        VERIFYING QR
+      </h1>
+
+    </div>
+
+    <p id="message" class="message" role="status">
       Please wait while we verify your document.
     </p>
 
+    <!-- DOCUMENT DETAILS -->
+
     <section id="details" class="details hidden">
 
-      <p>
-        <strong>QR ID:</strong>
-        <span id="qrId"></span>
-      </p>
+      <div class="detail-row">
 
-      <p>
-        <strong>Document Type:</strong>
-        <span id="documentType"></span>
-      </p>
+        <span class="detail-label">
+          QR ID:
+        </span>
 
-      <p>
-        <strong>Date Issued:</strong>
-        <span id="dateIssued"></span>
-      </p>
+        <span
+          id="qrId"
+          class="detail-value">
+        </span>
 
-      <p>
-        <strong>Expiry Date:</strong>
-        <span id="expiryDate"></span>
-      </p>
+      </div>
+
+      <div class="detail-row">
+
+        <span class="detail-label">
+          Document Type:
+        </span>
+
+        <span
+          id="documentType"
+          class="detail-value">
+        </span>
+
+      </div>
+
+      <div class="detail-row">
+
+        <span class="detail-label">
+          Date Issued:
+        </span>
+
+        <span
+          id="dateIssued"
+          class="detail-value">
+        </span>
+
+      </div>
+
+      <div class="detail-row">
+
+        <span class="detail-label">
+          Expiry Date:
+        </span>
+
+        <span
+          id="expiryDate"
+          class="detail-value">
+        </span>
+
+      </div>
+
+      <!-- SCAN COUNT -->
 
       <div class="scan-box">
 
-        <div class="scan-label">
+        <span class="scan-label">
           SCAN COUNT
-        </div>
+        </span>
 
-        <div id="scanCount"
-             class="scan-count"></div>
+        <span
+          id="scanCount"
+          class="scan-count">
+        </span>
 
       </div>
 
     </section>
+
+    <!-- CONTACT INFORMATION -->
 
     <div class="contact">
 
@@ -346,24 +455,28 @@
 
     </div>
 
+    <!-- PRIVACY NOTICE -->
+
     <p class="privacy">
-      No patient personal information is displayed
-      on this page.
+      No patient personal information is displayed on this page.
     </p>
 
     <p class="privacy">
-      QR verification confirms a matching document
-      issuance record. It does not independently
-      establish that the document contents remain
-      unaltered.
+      QR verification confirms a matching document issuance record.
+      It does not independently establish that the document
+      contents remain unaltered.
     </p>
 
   </main>
 
   <footer>
+
     East Avenue Medical Center | HIMD
+
     <br>
+
     Official QR Document Verification System
+
   </footer>
 
 </body>
