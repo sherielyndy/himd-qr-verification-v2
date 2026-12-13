@@ -1,4 +1,4 @@
-/* EAMC HIMD QR Verification V18 */
+/* EAMC HIMD QR Verification V19 */
 const APPS_SCRIPT_URL = 'https://script.google.com/macros/s/AKfycbyeXC2QLVO82iliSuPIm_IAiSWHURI_sUOLGU9yHL-1oachcqUlvib-owhVuiKL_794/exec';
 const CONTACT = '(02) 8928-0611 loc. 234/246';
 const token = (new URLSearchParams(location.search).get('token') || '').trim();
